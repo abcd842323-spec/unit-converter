@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Unit Converter — इकाई परिवर्तक</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Public+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6f1;
+        --surface: #ffffff;
+        --surface-2: #e9efe4;
+        --ink: #1c2a1e;
+        --ink-soft: #4a5a4d;
+        --line: #d3dcc9;
+        --accent: #166e4f;
+        --accent-ink: #ffffff;
+        --accent-soft: #dcefe2;
+        --warm: #c4531d;
+        --warm-soft: #fbe9dd;
+        --result-bg: #173d2a;
+        --result-ink: #f2f8f0;
+        --result-soft: #a9cbb2;
+        --chip-bg: #ffffff;
+        --shadow: 0 10px 30px rgba(23, 61, 42, 0.10);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10160f;
+          --surface: #1a211a;
+          --surface-2: #232b22;
+          --ink: #eef4ea;
+          --ink-soft: #aebba9;
+          --line: #33402f;
+          --accent: #4cc38a;
+          --accent-ink: #0c1a10;
+          --accent-soft: #1e3325;
+          --warm: #f0935c;
+          --warm-soft: #3a2417;
+          --result-bg: #0d2b1a;
+          --result-ink: #f2f8f0;
+          --result-soft: #8fb89c;
+          --chip-bg: #1a211a;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Public Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+        line-height: 1.5;
+      }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 56px; }
+
+      /* ---------- Header ---------- */
+      header { padding: 10px 2px 18px; }
+      .kicker {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+        color: var(--accent);
+      }
+      .kicker::before { content: ""; width: 26px; height: 3px; background: var(--warm); border-radius: 2px; }
+      h1 {
+        font-family: "DM Serif Display", "Noto Sans Devanagari", serif;
+        font-weight: 400; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.08;
+        margin: 8px 0 6px;
+      }
+      h1 .hi { color: var(--accent); }
+      .lede { margin: 0; color: var(--ink-soft); font-size: 1rem; max-width: 56ch; }
+      .lede strong { color: var(--ink); }
+
+      /* ---------- Presets ---------- */
+      .presets { margin: 4px 0 18px; }
+      .presets p { margin: 0 0 8px; font-size: 0.82rem; font-weight: 700; color: var(--ink-soft); }
+      .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        appearance: none; border: 1.5px solid var(--line); background: var(--chip-bg);
+        color: var(--ink); border-radius: 999px; padding: 8px 14px;
+        font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+        min-height: 2.75rem;
+      }
+      .chip:hover { border-color: var(--accent); }
+      .chip:active { background: var(--accent-soft); }
+      .chip .arr { color: var(--warm); font-weight: 800; padding: 0 2px; }
+
+      /* ---------- Converter card ---------- */
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); overflow: hidden;
+      }
+      .tabs {
+        display: flex; flex-wrap: wrap; gap: 6px;
+        padding: 12px 12px 0;
+      }
+      .tab {
+        appearance: none; border: 0; background: transparent; color: var(--ink-soft);
+        font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+        padding: 8px 13px; border-radius: 999px; min-height: 2.75rem;
+      }
+      .tab .hi { font-weight: 600; font-size: 0.82rem; }
+      .tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+      .tab[aria-selected="true"] .hi { color: inherit; opacity: 0.85; }
+
+      .convert { padding: 16px; display: grid; gap: 14px; }
+      .field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+      .field-row { display: grid; grid-template-columns: 1fr; gap: 10px; }
+      @media (min-width: 620px) { .field-row { grid-template-columns: 1.15fr 1fr; } }
+      input[type="number"], select {
+        width: 100%; font: inherit; color: var(--ink);
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px;
+        padding: 10px 12px;
+      }
+      input[type="number"] { font-size: 1.35rem; font-weight: 700; }
+      input[type="number"]:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+      select { font-weight: 600; }
+
+      .swap-row { display: flex; align-items: center; gap: 12px; }
+      .swap-btn {
+        appearance: none; border: 0; cursor: pointer;
+        background: var(--warm); color: #fff;
+        width: 48px; height: 48px; min-height: 48px; border-radius: 50%;
+        font-size: 1.25rem; line-height: 1; display: grid; place-items: center; flex: none;
+      }
+      @media (prefers-color-scheme: dark) { .swap-btn { color: #1c1005; } }
+      .swap-btn:active { transform: rotate(180deg); }
+      .swap-btn { transition: transform 0.25s ease; }
+      @media (prefers-reduced-motion: reduce) { .swap-btn { transition: none; } .swap-btn:active { transform: none; } }
+      .formula { font-size: 0.88rem; color: var(--ink-soft); margin: 0; }
+      .formula strong { color: var(--ink); }
+
+      .result {
+        background: var(--result-bg); color: var(--result-ink);
+        border-radius: 10px; padding: 16px;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+      }
+      .result-main { flex: 1 1 220px; min-width: 0; }
+      .result-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--result-soft); margin: 0 0 2px; }
+      .result-value { font-size: clamp(1.7rem, 5.5vw, 2.4rem); font-weight: 800; line-height: 1.15; margin: 0; overflow-wrap: anywhere; }
+      .result-value .unit { font-size: 0.55em; font-weight: 600; color: var(--result-soft); }
+      .result-echo { margin: 2px 0 0; font-size: 0.9rem; color: var(--result-soft); }
+      .copy-btn {
+        appearance: none; border: 1.5px solid var(--result-soft); background: transparent;
+        color: var(--result-ink); font: inherit; font-weight: 700; font-size: 0.9rem;
+        border-radius: 999px; padding: 9px 18px; cursor: pointer; min-height: 2.75rem;
+      }
+      .copy-btn.copied { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+      /* ---------- All units ---------- */
+      .all-units { padding: 0 16px 18px; }
+      .all-units h2 { font-size: 0.95rem; margin: 0 0 8px; }
+      .all-units h2 .hi { color: var(--ink-soft); font-weight: 600; }
+      .all-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+      .all-list li {
+        display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+        padding: 9px 12px; background: var(--surface);
+      }
+      .all-list li:nth-child(even) { background: var(--surface-2); }
+      .all-list .u-name { font-size: 0.9rem; font-weight: 600; }
+      .all-list .u-name .hi { color: var(--ink-soft); font-weight: 500; font-size: 0.84rem; }
+      .all-list .u-val { font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+
+      /* ---------- Reference ---------- */
+      section.ref { margin-top: 30px; }
+      section.ref > h2 {
+        font-family: "DM Serif Display", "Noto Sans Devanagari", serif; font-weight: 400;
+        font-size: 1.55rem; margin: 0 0 4px;
+      }
+      section.ref > p { color: var(--ink-soft); margin: 0 0 14px; font-size: 0.95rem; }
+      .ref-grid { display: grid; gap: 14px; }
+      @media (min-width: 680px) { .ref-grid { grid-template-columns: 1fr 1fr; } }
+      .ref-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+      .ref-box h3 { margin: 0 0 8px; font-size: 1rem; }
+      .ref-box h3 .tag {
+        display: inline-block; background: var(--warm-soft); color: var(--warm);
+        font-size: 0.7rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+        border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: 2px;
+      }
+      .ref-box table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+      .ref-box td { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+      .ref-box tr:last-child td { border-bottom: 0; }
+      .ref-box td:last-child { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 10px; }
+
+      footer { margin-top: 34px; color: var(--ink-soft); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 14px; }
+      footer p { margin: 0 0 6px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <span class="kicker">Free daily tool · मुफ़्त रोज़ का टूल</span>
+        <h1>Unit Converter <span class="hi">· इकाई परिवर्तक</span></h1>
+        <p class="lede">Cooking, homework, shopping ya travel — <strong>kg, cm, litre, °C</strong> jaise roz ke conversions ek hi jagah, turant. Koi sign-up nahi, bas number dalo aur jawab pao.</p>
+      </header>
+
+      <div class="presets" aria-label="Popular conversions">
+        <p>SABSE ZYADA USE HONE WALE · सबसे ज़्यादा इस्तेमाल होने वाले</p>
+        <div class="chip-row" id="chipRow"></div>
+      </div>
+
+      <div class="card">
+        <div class="tabs" role="tablist" aria-label="Category" id="tabs"></div>
+
+        <div class="convert">
+          <div class="field">
+            <label for="amount">VALUE DALO · मान डालें</label>
+            <input type="number" id="amount" inputmode="decimal" step="any" value="1" autocomplete="off" />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="fromUnit">ISSE · इससे (From)</label>
+              <select id="fromUnit"></select>
+            </div>
+            <div class="field">
+              <label for="toUnit">ISME · इसमें (To)</label>
+              <select id="toUnit"></select>
+            </div>
+          </div>
+
+          <div class="swap-row">
+            <button type="button" class="swap-btn" id="swapBtn" aria-label="Swap units — इकाइयाँ बदलें" title="Swap · बदलें">⇅</button>
+            <p class="formula" id="formula"></p>
+          </div>
+
+          <div class="result" aria-live="polite">
+            <div class="result-main">
+              <p class="result-label">Result · परिणाम</p>
+              <p class="result-value"><span id="resultValue">—</span> <span class="unit" id="resultUnit"></span></p>
+              <p class="result-echo" id="resultEcho"></p>
+            </div>
+            <button type="button" class="copy-btn" id="copyBtn">Copy result</button>
+          </div>
+        </div>
+
+        <div class="all-units">
+          <h2>Saari units me · <span class="hi">सभी इकाइयों में यही मान</span></h2>
+          <ul class="all-list" id="allList"></ul>
+        </div>
+      </div>
+
+      <section class="ref" aria-label="Quick reference">
+        <h2>Quick Reference · झटपट तालिका</h2>
+        <p>Rasoi aur school ke woh conversions jo roz kaam aate hain — bina calculator khole dekh lo.</p>
+        <div class="ref-grid">
+          <div class="ref-box">
+            <h3>Kitchen · रसोई <span class="tag">Cooking</span></h3>
+            <table>
+              <tr><td>1 cup (US)</td><td>236.59 ml</td></tr>
+              <tr><td>1 tablespoon (बड़ा चम्मच)</td><td>14.79 ml</td></tr>
+              <tr><td>1 teaspoon (छोटा चम्मच)</td><td>4.93 ml</td></tr>
+              <tr><td>1 litre (लीटर)</td><td>1,000 ml</td></tr>
+              <tr><td>1 kg (किलोग्राम)</td><td>1,000 g</td></tr>
+              <tr><td>1 gallon (US)</td><td>3.785 litre</td></tr>
+            </table>
+          </div>
+          <div class="ref-box">
+            <h3>School · स्कूल <span class="tag">Homework</span></h3>
+            <table>
+              <tr><td>1 inch (इंच)</td><td>2.54 cm</td></tr>
+              <tr><td>1 foot (फुट)</td><td>30.48 cm · 12 inch</td></tr>
+              <tr><td>1 kg</td><td>2.205 pounds (lb)</td></tr>
+              <tr><td>1 mile (मील)</td><td>1.609 km</td></tr>
+              <tr><td>1 acre (एकड़)</td><td>4,046.86 sq m</td></tr>
+              <tr><td>100 °F</td><td>37.78 °C</td></tr>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <p>Saare conversions standard international values par based hain (1 inch = 2.54 cm, 1 pound = 453.592 g). Data size me 1 KB = 1,024 bytes mana gaya hai.</p>
+        <p>Temperature ke liye: °F = °C × 9/5 + 32 · Kelvin = °C + 273.15</p>
+      </footer>
+    </div>
+
+    <script>
+      // ---------- Data: factor = value in the category's base unit ----------
+      var CATEGORIES = [
+        {
+          id: "length", en: "Length", hi: "लंबाई", base: "metre",
+          units: [
+            { id: "mm", en: "Millimetre", hi: "मिलीमीटर", sym: "mm", f: 0.001 },
+            { id: "cm", en: "Centimetre", hi: "सेंटीमीटर", sym: "cm", f: 0.01 },
+            { id: "m", en: "Metre", hi: "मीटर", sym: "m", f: 1 },
+            { id: "km", en: "Kilometre", hi: "किलोमीटर", sym: "km", f: 1000 },
+            { id: "in", en: "Inch", hi: "इंच", sym: "in", f: 0.0254 },
+            { id: "ft", en: "Foot / Feet", hi: "फुट", sym: "ft", f: 0.3048 },
+            { id: "yd", en: "Yard", hi: "गज", sym: "yd", f: 0.9144 },
+            { id: "mi", en: "Mile", hi: "मील", sym: "mi", f: 1609.344 }
+          ],
+          defFrom: "cm", defTo: "in"
+        },
+        {
+          id: "weight", en: "Weight", hi: "वज़न", base: "kilogram",
+          units: [
+            { id: "mg", en: "Milligram", hi: "मिलीग्राम", sym: "mg", f: 0.000001 },
+            { id: "g", en: "Gram", hi: "ग्राम", sym: "g", f: 0.001 },
+            { id: "kg", en: "Kilogram", hi: "किलोग्राम", sym: "kg", f: 1 },
+            { id: "t", en: "Tonne", hi: "टन", sym: "t", f: 1000 },
+            { id: "oz", en: "Ounce", hi: "औंस", sym: "oz", f: 0.028349523125 },
+            { id: "lb", en: "Pound", hi: "पाउंड", sym: "lb", f: 0.45359237 },
+            { id: "st", en: "Stone", hi: "स्टोन", sym: "st", f: 6.35029318 }
+          ],
+          defFrom: "kg", defTo: "lb"
+        },
+        {
+          id: "volume", en: "Volume", hi: "आयतन", base: "litre",
+          units: [
+            { id: "ml", en: "Millilitre", hi: "मिलीलीटर", sym: "ml", f: 0.001 },
+            { id: "l", en: "Litre", hi: "लीटर", sym: "L", f: 1 },
+            { id: "tsp", en: "Teaspoon", hi: "छोटा चम्मच", sym: "tsp", f: 0.00492892159375 },
+            { id: "tbsp", en: "Tablespoon", hi: "बड़ा चम्मच", sym: "tbsp", f: 0.01478676478125 },
+            { id: "cup", en: "Cup (US)", hi: "कप", sym: "cup", f: 0.2365882365 },
+            { id: "floz", en: "Fluid Ounce (US)", hi: "फ्लूइड औंस", sym: "fl oz", f: 0.0295735295625 },
+            { id: "gal", en: "Gallon (US)", hi: "गैलन", sym: "gal", f: 3.785411784 },
+            { id: "m3", en: "Cubic Metre", hi: "घन मीटर", sym: "m³", f: 1000 }
+          ],
+          defFrom: "l", defTo: "ml"
+        },
+        {
+          id: "temperature", en: "Temperature", hi: "तापमान", base: "celsius", temp: true,
+          units: [
+            { id: "c", en: "Celsius", hi: "सेल्सियस", sym: "°C" },
+            { id: "f", en: "Fahrenheit", hi: "फ़ारेनहाइट", sym: "°F" },
+            { id: "k", en: "Kelvin", hi: "केल्विन", sym: "K" }
+          ],
+          defFrom: "c", defTo: "f"
+        },
+        {
+          id: "area", en: "Area", hi: "क्षेत्रफल", base: "square metre",
+          units: [
+            { id: "cm2", en: "Square Centimetre", hi: "वर्ग सेंटीमीटर", sym: "cm²", f: 0.0001 },
+            { id: "m2", en: "Square Metre", hi: "वर्ग मीटर", sym: "m²", f: 1 },
+            { id: "km2", en: "Square Kilometre", hi: "वर्ग किलोमीटर", sym: "km²", f: 1000000 },
+            { id: "ft2", en: "Square Foot", hi: "वर्ग फुट", sym: "ft²", f: 0.09290304 },
+            { id: "in2", en: "Square Inch", hi: "वर्ग इंच", sym: "in²", f: 0.00064516 },
+            { id: "yd2", en: "Square Yard (Gaj)", hi: "वर्ग गज", sym: "yd²", f: 0.83612736 },
+            { id: "ha", en: "Hectare", hi: "हेक्टेयर", sym: "ha", f: 10000 },
+            { id: "acre", en: "Acre", hi: "एकड़", sym: "acre", f: 4046.8564224 },
+            { id: "mi2", en: "Square Mile", hi: "वर्ग मील", sym: "mi²", f: 2589988.110336 }
+          ],
+          defFrom: "ft2", defTo: "m2"
+        },
+        {
+          id: "speed", en: "Speed", hi: "गति", base: "metre per second",
+          units: [
+            { id: "ms", en: "Metre / second", hi: "मीटर प्रति सेकंड", sym: "m/s", f: 1 },
+            { id: "kmh", en: "Kilometre / hour", hi: "किमी प्रति घंटा", sym: "km/h", f: 0.2777777778 },
+            { id: "mph", en: "Mile / hour", hi: "मील प्रति घंटा", sym: "mph", f: 0.44704 },
+            { id: "fts", en: "Foot / second", hi: "फुट प्रति सेकंड", sym: "ft/s", f: 0.3048 },
+            { id: "kn", en: "Knot", hi: "नॉट", sym: "kn", f: 0.5144444444 }
+          ],
+          defFrom: "kmh", defTo: "mph"
+        },
+        {
+          id: "time", en: "Time", hi: "समय", base: "second",
+          units: [
+            { id: "ms2", en: "Millisecond", hi: "मिलीसेकंड", sym: "ms", f: 0.001 },
+            { id: "s", en: "Second", hi: "सेकंड", sym: "s", f: 1 },
+            { id: "min", en: "Minute", hi: "मिनट", sym: "min", f: 60 },
+            { id: "h", en: "Hour", hi: "घंटा", sym: "h", f: 3600 },
+            { id: "d", en: "Day", hi: "दिन", sym: "day", f: 86400 },
+            { id: "wk", en: "Week", hi: "सप्ताह", sym: "week", f: 604800 },
+            { id: "yr", en: "Year (365.25 days)", hi: "वर्ष", sym: "yr", f: 31557600 }
+          ],
+          defFrom: "h", defTo: "min"
+        },
+        {
+          id: "data", en: "Data Size", hi: "डेटा आकार", base: "byte",
+          units: [
+            { id: "bit", en: "Bit", hi: "बिट", sym: "bit", f: 0.125 },
+            { id: "b", en: "Byte", hi: "बाइट", sym: "B", f: 1 },
+            { id: "kb", en: "Kilobyte (1,024 B)", hi: "किलोबाइट", sym: "KB", f: 1024 },
+            { id: "mb", en: "Megabyte", hi: "मेगाबाइट", sym: "MB", f: 1048576 },
+            { id: "gb", en: "Gigabyte", hi: "गीगाबाइट", sym: "GB", f: 1073741824 },
+            { id: "tb", en: "Terabyte", hi: "टेराबाइट", sym: "TB", f: 1099511627776 }
+          ],
+          defFrom: "mb", defTo: "gb"
+        }
+      ];
+
+      var PRESETS = [
+        { cat: "weight", from: "kg", to: "lb", label: "kg → lb", value: 1 },
+        { cat: "length", from: "cm", to: "in", label: "cm → inch", value: 1 },
+        { cat: "length", from: "ft", to: "cm", label: "feet → cm", value: 1 },
+        { cat: "length", from: "km", to: "mi", label: "km → mile", value: 1 },
+        { cat: "temperature", from: "c", to: "f", label: "°C → °F", value: 37 },
+        { cat: "volume", from: "l", to: "ml", label: "litre → ml", value: 1 },
+        { cat: "volume", from: "cup", to: "ml", label: "cup → ml", value: 1 },
+        { cat: "data", from: "mb", to: "gb", label: "MB → GB", value: 1024 }
+      ];
+
+      var state = { cat: "length" };
+      var tabsEl = document.getElementById("tabs");
+      var amountEl = document.getElementById("amount");
+      var fromEl = document.getElementById("fromUnit");
+      var toEl = document.getElementById("toUnit");
+      var formulaEl = document.getElementById("formula");
+      var resultValueEl = document.getElementById("resultValue");
+      var resultUnitEl = document.getElementById("resultUnit");
+      var resultEchoEl = document.getElementById("resultEcho");
+      var allListEl = document.getElementById("allList");
+      var copyBtn = document.getElementById("copyBtn");
+      var lastResultText = "";
+
+      function catById(id) {
+        for (var i = 0; i < CATEGORIES.length; i++) if (CATEGORIES[i].id === id) return CATEGORIES[i];
+        return CATEGORIES[0];
+      }
+      function unitById(cat, id) {
+        for (var i = 0; i < cat.units.length; i++) if (cat.units[i].id === id) return cat.units[i];
+        return cat.units[0];
+      }
+
+      function toCelsius(v, fromId) {
+        if (fromId === "c") return v;
+        if (fromId === "f") return (v - 32) * 5 / 9;
+        return v - 273.15; // kelvin
+      }
+      function fromCelsius(v, toId) {
+        if (toId === "c") return v;
+        if (toId === "f") return v * 9 / 5 + 32;
+        return v + 273.15;
+      }
+      function convert(cat, v, fromId, toId) {
+        if (cat.temp) return fromCelsius(toCelsius(v, fromId), toId);
+        var from = unitById(cat, fromId), to = unitById(cat, toId);
+        return v * from.f / to.f;
+      }
+
+      function fmt(n) {
+        if (!isFinite(n)) return "—";
+        if (n === 0) return "0";
+        var abs = Math.abs(n);
+        if (abs >= 1e15 || (abs < 1e-6 && abs > 0)) return n.toExponential(4);
+        var rounded = Math.round(n * 1e6) / 1e6;
+        var s = String(rounded);
+        if (s.indexOf("e") !== -1 || s.indexOf("E") !== -1) return n.toPrecision(6);
+        var parts = s.split(".");
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        return parts.join(".");
+      }
+      function fmtInput(n) {
+        if (!isFinite(n)) return "";
+        return String(Math.round(n * 1e6) / 1e6);
+      }
+
+      function buildTabs() {
+        tabsEl.innerHTML = "";
+        CATEGORIES.forEach(function (c) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "tab";
+          b.setAttribute("role", "tab");
+          b.setAttribute("aria-selected", c.id === state.cat ? "true" : "false");
+          b.innerHTML = "";
+          b.appendChild(document.createTextNode(c.en + " "));
+          var hi = document.createElement("span");
+          hi.className = "hi";
+          hi.textContent = "· " + c.hi;
+          b.appendChild(hi);
+          b.addEventListener("click", function () { setCategory(c.id, true); });
+          tabsEl.appendChild(b);
+        });
+      }
+
+      function fillUnits(cat) {
+        function fill(sel, selectedId) {
+          sel.innerHTML = "";
+          cat.units.forEach(function (u) {
+            var o = document.createElement("option");
+            o.value = u.id;
+            o.textContent = u.en + " (" + u.sym + ") · " + u.hi;
+            if (u.id === selectedId) o.selected = true;
+            sel.appendChild(o);
+          });
+        }
+        fill(fromEl, cat.defFrom);
+        fill(toEl, cat.defTo);
+      }
+
+      function setCategory(id, keepAmount) {
+        state.cat = id;
+        var cat = catById(id);
+        buildTabs();
+        fillUnits(cat);
+        update();
+      }
+
+      function update() {
+        var cat = catById(state.cat);
+        var raw = amountEl.value.trim();
+        var v = parseFloat(raw);
+        var from = unitById(cat, fromEl.value);
+        var to = unitById(cat, toEl.value);
+
+        // Formula line: 1 from = X to
+        if (cat.temp) {
+          if (from.id === to.id) formulaEl.innerHTML = "<strong>Same unit</strong> — value waisa ka waisa.";
+          else if (from.id === "c" && to.id === "f") formulaEl.innerHTML = "<strong>Formula:</strong> °F = °C × 9/5 + 32";
+          else if (from.id === "f" && to.id === "c") formulaEl.innerHTML = "<strong>Formula:</strong> °C = (°F − 32) × 5/9";
+          else if (from.id === "c" && to.id === "k") formulaEl.innerHTML = "<strong>Formula:</strong> K = °C + 273.15";
+          else if (from.id === "k" && to.id === "c") formulaEl.innerHTML = "<strong>Formula:</strong> °C = K − 273.15";
+          else formulaEl.innerHTML = "<strong>Formula:</strong> pehle Celsius me, phir target unit me badlo.";
+        } else {
+          var one = convert(cat, 1, from.id, to.id);
+          formulaEl.innerHTML = "<strong>1 " + from.sym + "</strong> = " + fmt(one) + " " + to.sym + " · ulta karne ke liye ⇅ dabao";
+        }
+
+        if (raw === "" || isNaN(v)) {
+          resultValueEl.textContent = "—";
+          resultUnitEl.textContent = "";
+          resultEchoEl.textContent = "Upar number dalo, result yahin turant dikhega.";
+          allListEl.innerHTML = "";
+          lastResultText = "";
+          return;
+        }
+
+        var out = convert(cat, v, from.id, to.id);
+        resultValueEl.textContent = fmt(out);
+        resultUnitEl.textContent = to.sym;
+        resultEchoEl.textContent = fmtInput(v) + " " + from.sym + " (" + from.en + ") = " + fmt(out) + " " + to.sym + " (" + to.en + ")";
+        lastResultText = fmtInput(v) + " " + from.sym + " = " + fmt(out) + " " + to.sym;
+
+        // All units list
+        allListEl.innerHTML = "";
+        cat.units.forEach(function (u) {
+          var li = document.createElement("li");
+          var name = document.createElement("span");
+          name.className = "u-name";
+          name.appendChild(document.createTextNode(u.en + " "));
+          var hi = document.createElement("span");
+          hi.className = "hi";
+          hi.textContent = "· " + u.hi;
+          name.appendChild(hi);
+          var val = document.createElement("span");
+          val.className = "u-val";
+          val.textContent = fmt(convert(cat, v, from.id, u.id)) + " " + u.sym;
+          li.appendChild(name);
+          li.appendChild(val);
+          allListEl.appendChild(li);
+        });
+      }
+
+      // ---------- Preset chips ----------
+      var chipRow = document.getElementById("chipRow");
+      PRESETS.forEach(function (p) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        var parts = p.label.split("→");
+        b.appendChild(document.createTextNode(parts[0].trim() + " "));
+        var arr = document.createElement("span");
+        arr.className = "arr";
+        arr.textContent = "→";
+        b.appendChild(arr);
+        b.appendChild(document.createTextNode(" " + (parts[1] ? parts[1].trim() : "")));
+        b.addEventListener("click", function () {
+          state.cat = p.cat;
+          var cat = catById(p.cat);
+          buildTabs();
+          fillUnits(cat);
+          fromEl.value = p.from;
+          toEl.value = p.to;
+          amountEl.value = p.value;
+          update();
+          amountEl.focus();
+          amountEl.select();
+        });
+        chipRow.appendChild(b);
+      });
+
+      // ---------- Events ----------
+      amountEl.addEventListener("input", update);
+      fromEl.addEventListener("change", update);
+      toEl.addEventListener("change", update);
+      document.getElementById("swapBtn").addEventListener("click", function () {
+        var t = fromEl.value;
+        fromEl.value = toEl.value;
+        toEl.value = t;
+        update();
+      });
+      copyBtn.addEventListener("click", function () {
+        if (!lastResultText) return;
+        function done() {
+          copyBtn.textContent = "Copied ✓";
+          copyBtn.classList.add("copied");
+          setTimeout(function () { copyBtn.textContent = "Copy result"; copyBtn.classList.remove("copied"); }, 1800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastResultText).then(done, function () { fallback(); });
+        } else { fallback(); }
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = lastResultText;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); done(); } catch (e) { copyBtn.textContent = "Copy nahi hua"; }
+          document.body.removeChild(ta);
+        }
+      });
+
+      // ---------- Init ----------
+      buildTabs();
+      fillUnits(catById(state.cat));
+      update();
+    </script>
+  </body>
+</html>
